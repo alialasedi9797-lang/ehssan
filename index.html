@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>احسان</title>
+    <style>
+        body {
+            background: linear-gradient(145deg, #0f5c3a, #063018);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .box {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 40px;
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .dedication {
+            font-size: 16px;
+            color: #8b5a2b;
+            background: #fef5e6;
+            padding: 12px;
+            border-radius: 20px;
+            margin: 10px 0;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+        .current-dhikr {
+            font-size: 32px;
+            font-weight: bold;
+            color: #b87c2e;
+            margin: 15px 0;
+            padding: 10px;
+            background: #f5f0e0;
+            border-radius: 50px;
+        }
+        .number {
+            font-size: 80px;
+            font-weight: bold;
+            background: #1e3a2f;
+            color: #f7d44a;
+            padding: 20px;
+            border-radius: 30px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        .progress-info {
+            font-size: 14px;
+            color: #666;
+            margin: 10px 0;
+        }
+        button {
+            background: #2a8b65;
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            font-size: 26px;
+            font-weight: bold;
+            border-radius: 60px;
+            margin: 10px;
+            width: 220px;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .reset {
+            background: #b34e4e;
+        }
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+        .copyright {
+            font-size: 10px;
+            color: #aaa;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="dedication">
+            🙏 الفاتحة إلى روح المرحوم<br>
+            خادم أمير المؤمنين ع<br>
+            احسان زبالة حمزة الصائغ
+        </div>
+        <div class="current-dhikr" id="dhikrName">الله أكبر</div>
+        <div class="number" id="counter">0</div>
+        <div class="progress-info" id="progressInfo">0 / 34</div>
+        <button id="addBtn">📿 سبح</button>
+        <br>
+        <button id="resetBtn" class="reset">🔄 إعادة ضبط</button>
+        <div class="footer">التسبيح الكامل: 34 + 33 + 33</div>
+        <div class="copyright">  جميع الحقوق محفوظة لصالح المهندس علي نعمه للاستفسار 07830331834</div>
+    </div>
+
+    <script>
+        let count = 0;
+        let stage = 1; // 1: الله أكبر (34), 2: الحمد لله (33), 3: سبحان الله (33)
+        
+        const dhikrName = document.getElementById('dhikrName');
+        const counterElement = document.getElementById('counter');
+        const progressInfo = document.getElementById('progressInfo');
+        const addBtn = document.getElementById('addBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // الأذكار
+        const dhikrs = {
+            1: { name: "الله أكبر", max: 34 },
+            2: { name: "الحمد لله", max: 33 },
+            3: { name: "سبحان الله", max: 33 }
+        };
+        
+        function vibrate() {
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(100);
+            }
+        }
+        
+        function updateDisplay() {
+            counterElement.innerHTML = count;
+            progressInfo.innerHTML = `${count} / ${dhikrs[stage].max}`;
+            
+            // إذا اكتمل الذكر الحالي
+            if (count >= dhikrs[stage].max) {
+                if (stage < 3) {
+                    // انتقل للمرحلة التالية مع اهتزاز
+                    stage++;
+                    count = 0;
+                    dhikrName.innerHTML = dhikrs[stage].name;
+                    updateDisplay();
+                    vibrate();
+                } else {
+                    // اكتمل التسبيح كامل
+                    dhikrName.innerHTML = "✅ اكتمل التسبيح";
+                    progressInfo.innerHTML = "الحمد لله";
+                    vibrate();
+                    vibrate();
+                }
+            }
+        }
+        
+        function increment() {
+            // إذا كان التسبيح مكتمل، لا تزيد
+            if (stage === 3 && count >= dhikrs[3].max) {
+                return;
+            }
+            
+            count++;
+            updateDisplay();
+        }
+        
+        function reset() {
+            count = 0;
+            stage = 1;
+            dhikrName.innerHTML = dhikrs[1].name;
+            updateDisplay();
+        }
+        
+        addBtn.onclick = increment;
+        resetBtn.onclick = reset;
+    </script>
+</body>
+</html>
